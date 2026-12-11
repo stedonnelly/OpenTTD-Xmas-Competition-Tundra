@@ -2,8 +2,22 @@
 ##plural 0
 
 # GRF name and description definitions
-STR_GRF_NAME        :Xmas Competition
-STR_GRF_DESCRIPTION :A Xmas themed competition between delivering Good Presents and Bad Presents
+STR_GRF_NAME        :Xmas Competition - Tundra
+STR_GRF_DESCRIPTION :A Xmas themed competition between delivering Good Presents and Bad Presents, set on the frozen north. Requires the Sub-Arctic climate.{}{}A sub-arctic port of Xmas Competition by GerrardGB.
+
+STR_ERR_WRONG_CLIMATE     :This set is built for the Sub-Arctic climate. Generate a Sub-Arctic map to play it.
+
+STR_PARAM_FOOD_REQUIRED      :Towns above the snow line need Food
+STR_PARAM_FOOD_REQUIRED_DESC :On: the normal Sub-Arctic Farm and Food Processing Plant stay. Towns above the snow line only grow while Food is delivered.{}Off: no Food chain. Towns grow without Food.
+
+STR_PARAM_FARMS_ON_SNOW      :Farms can be built on snow
+STR_PARAM_FARMS_ON_SNOW_DESC :Only works when towns need Food.{}On: Farms can be built anywhere including above the snow line. Heavily snowed maps still get a Food supply. Farms above the snow line have no fields.{}Off: Farms keep the normal rule and are only built well below the snow line.
+
+STR_PARAM_TOYLAND_BUILDINGS      :Original toyland buildings
+STR_PARAM_TOYLAND_BUILDINGS_DESC :On: every industry uses the building the original temperate mod used. The Battery Farm, Plastic Fountain, Cola Wells, Toffee Quarry and Toy Factory are toyland buildings with no snow, and the Bad Presents Factory is the Factory.{}Off: those industries use snowy buildings instead.{}Compact industries does nothing when this is on.
+
+STR_PARAM_COMPACT_LAYOUTS      :Compact industries for hilly maps
+STR_PARAM_COMPACT_LAYOUTS_DESC :On: the Plastic Fountain, Toffee Quarry, Cola Wells and Toy Factory use smaller pieces of their buildings, similar to that of the original toyland industries, helps them to fit on hilly terrains.{}Off: they use the full size of the Sub-Arctic buildings they are drawn as.
 
 STR_CTNAME_GPRE           :Good presents
 STR_CTUNIT_GPRE           :Crate of good presents
@@ -30,3 +44,10 @@ STR_GLITTER_FACTORY_INDUSTRY_NAME :Glitter Factory
 STR_GOOD_FACTORY_INDUSTRY_NAME :Good Presents Factory
 STR_BAD_FACTORY_INDUSTRY_NAME :Bad Presents Factory
 STR_PRESENT_DROPOFF_INDUSTRY_NAME :Presents Drop-off Point
+
+# These five industries sit on sub-arctic industries so they draw snow sprites.
+STR_TOFFEE_QUARRY_INDUSTRY_NAME :Toffee Quarry
+STR_BATTERY_FARM_INDUSTRY_NAME :Battery Farm
+STR_COLA_WELLS_INDUSTRY_NAME :Cola Wells
+STR_PLASTIC_FOUNTAIN_INDUSTRY_NAME :Plastic Fountains
+STR_TOY_FACTORY_INDUSTRY_NAME :Toy Factory

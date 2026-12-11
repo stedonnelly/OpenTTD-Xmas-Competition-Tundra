@@ -1,9 +1,60 @@
+// Xmas Competition - Tundra
+//
+// A sub-arctic port of "Xmas Competition" by GerrardGB,
+// https://github.com/GerrardGB/OpenTTD-Xmas-Competition, licensed GPL v2.
+//
+// Modified by Shaun Donnelly, December 2026, ported from temperate to
+// sub-arctic, with optional Food chain, Farms on snow and compact industry
+// layouts. The original is on BaNaNaS as "Xmas Competition" with GRF ID
+// GD\01\01.
+
 grf {
-	grfid: "GD\01\01";
+	grfid: "SDX\01";
 	name: string(STR_GRF_NAME);
 	desc: string(STR_GRF_DESCRIPTION);
-	version: 0;
-	min_compatible_version: 0;
+	version: 1;
+	min_compatible_version: 1;
+	param 0 {
+		food_required {
+			type: bool;
+			name: string(STR_PARAM_FOOD_REQUIRED);
+			desc: string(STR_PARAM_FOOD_REQUIRED_DESC);
+			def_value: 0;
+		}
+	}
+	param 1 {
+		farms_on_snow {
+			type: bool;
+			name: string(STR_PARAM_FARMS_ON_SNOW);
+			desc: string(STR_PARAM_FARMS_ON_SNOW_DESC);
+			def_value: 0;
+		}
+	}
+	param 2 {
+		compact_layouts {
+			type: bool;
+			name: string(STR_PARAM_COMPACT_LAYOUTS);
+			desc: string(STR_PARAM_COMPACT_LAYOUTS_DESC);
+			def_value: 1;
+		}
+	}
+	param 3 {
+		toyland_buildings {
+			type: bool;
+			name: string(STR_PARAM_TOYLAND_BUILDINGS);
+			desc: string(STR_PARAM_TOYLAND_BUILDINGS_DESC);
+			def_value: 0;
+		}
+	}
+}
+
+// #################
+// # -- CLIMATE -- #
+// #################
+
+// If not tundra refuse load
+if (climate != CLIMATE_ARCTIC) {
+	error(FATAL, string(STR_ERR_WRONG_CLIMATE));
 }
 
 // #################
@@ -13,7 +64,6 @@ grf {
 cargotable {
 	COAL,
     OIL_,
-    IORE,
 	COLA,
 	TOFF,
 	BATT,
@@ -64,7 +114,7 @@ item(FEAT_CARGOS, GOODPRESENTS, 12) {
 		sprite: NEW_CARGO_SPRITE;
 	}
 	graphics {
-		default: spriteset_goodpresent_icon; 
+		default: spriteset_goodpresent_icon;
 	}
 }
 
@@ -91,7 +141,7 @@ item(FEAT_CARGOS, BADPRESENTS, 13) {
 		sprite: NEW_CARGO_SPRITE;
 	}
 	graphics {
-		default: spriteset_badpresent_icon; 
+		default: spriteset_badpresent_icon;
 	}
 }
 
@@ -164,7 +214,7 @@ item(FEAT_CARGOS, TURDS, 16) {
 		sprite: NEW_CARGO_SPRITE;
 	}
 	graphics {
-		default: spriteset_turd_icon; 
+		default: spriteset_turd_icon;
 	}
 }
 
@@ -191,7 +241,7 @@ item(FEAT_CARGOS, GLITTEREDTURDS, 17) {
 		sprite: NEW_CARGO_SPRITE;
 	}
 	graphics {
-		default: spriteset_glittered_turd_icon; 
+		default: spriteset_glittered_turd_icon;
 	}
 }
 
@@ -264,16 +314,26 @@ item(FEAT_CARGOS, TOYITEMS, 20) {
 	}
 }
 
+// Sub-artcic towns need food if above the snow line or they stop growthing (sadge)
+// Slap an option to allow these to grow or not.
+if (food_required == 0) {
+	item(FEAT_CARGOS, FOOD, 11) {
+		property {
+			town_growth_effect: TOWNGROWTH_NONE;
+		}
+	}
+}
+
 
 // #######################
 // # -- INDUSTRYTILES -- #
 // #######################
 
-// Presents Drop-off
+// Presents Drop-off Toy Shop tiles (138..141)
 item (FEAT_INDUSTRYTILES, item_industry_present_dropoff_building_tile_1) {
 	property {
-		substitute: 0x80;
-		override: 0x80;
+		substitute: 0x8A;
+		override: 0x8A;
 		accepted_cargos: [[GPRE, 8], [BPRE, 8]];
 	}
 }
@@ -299,7 +359,7 @@ item (FEAT_INDUSTRYTILES, item_industry_present_dropoff_building_tile_4) {
 	}
 }
 
-// Good Presents Factory
+// Good Presents Factory Sweet Factory tiles (131..134)
 item (FEAT_INDUSTRYTILES, item_industry_good_factory_building_tile_1) {
 	property {
 		substitute: 0x83;
@@ -329,37 +389,54 @@ item (FEAT_INDUSTRYTILES, item_industry_good_factory_building_tile_4) {
 	}
 }
 
-// Bad Presents Factory
-item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_1) {
-	property {
-		substitute: 0x27;
-		override: 0x27;
-		accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+// Bad Presents Factory  Toy Factory tiles (142..147).
+// These accept Plastic and Batteries by default, so must be replace.
+if (toyland_buildings == 0) {
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_1) {
+		property {
+			substitute: 0x8E;
+			override: 0x8E;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
 	}
-}
-item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_2) {
-	property {
-		substitute: 0x28;
-		override: 0x28;
-		accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_2) {
+		property {
+			substitute: 0x8F;
+			override: 0x8F;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
 	}
-}
-item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_3) {
-	property {
-		substitute: 0x29;
-		override: 0x29;
-		accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_3) {
+		property {
+			substitute: 0x90;
+			override: 0x90;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
 	}
-}
-item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_4) {
-	property {
-		substitute: 0x2A;
-		override: 0x2A;
-		accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_4) {
+		property {
+			substitute: 0x91;
+			override: 0x91;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_5) {
+		property {
+			substitute: 0x92;
+			override: 0x92;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_building_tile_6) {
+		property {
+			substitute: 0x93;
+			override: 0x93;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
 	}
 }
 
-// Glitter Factory
+// Glitter Factory  Paper Mill tiles (64..71)
 item (FEAT_INDUSTRYTILES, item_industry_glitter_factory_building_tile_1) {
 	property {
 		substitute: 0x40;
@@ -417,80 +494,432 @@ item (FEAT_INDUSTRYTILES, item_industry_glitter_factory_building_tile_8) {
 	}
 }
 
+// Toy Factory  Printing Works tiles (43..46).
+// These accept Paper by default, must be replaced.
+item (FEAT_INDUSTRYTILES, item_industry_toy_factory_building_tile_1) {
+	property {
+		substitute: 0x2B;
+		override: 0x2B;
+		accepted_cargos: [[PLST, 8], [BATT, 8]];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_toy_factory_building_tile_2) {
+	property {
+		substitute: 0x2C;
+		override: 0x2C;
+		accepted_cargos: [[PLST, 8], [BATT, 8]];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_toy_factory_building_tile_3) {
+	property {
+		substitute: 0x2D;
+		override: 0x2D;
+		accepted_cargos: [[PLST, 8], [BATT, 8]];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_toy_factory_building_tile_4) {
+	property {
+		substitute: 0x2E;
+		override: 0x2E;
+		accepted_cargos: [[PLST, 8], [BATT, 8]];
+	}
+}
+
+// Plastic Fountain Power Station tiles (7..10).
+// A primary industry lives here now, so clear the inherited Coal.
+item (FEAT_INDUSTRYTILES, item_industry_plastic_fountain_building_tile_1) {
+	property {
+		substitute: 0x07;
+		override: 0x07;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_plastic_fountain_building_tile_2) {
+	property {
+		substitute: 0x08;
+		override: 0x08;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_plastic_fountain_building_tile_3) {
+	property {
+		substitute: 0x09;
+		override: 0x09;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_plastic_fountain_building_tile_4) {
+	property {
+		substitute: 0x0A;
+		override: 0x0A;
+		accepted_cargos: [];
+	}
+}
+
+// Cola Wells Oil Refinery tiles (18..23).
+// A primary industry lives here now, so clear the inherited Oil.
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_1) {
+	property {
+		substitute: 0x12;
+		override: 0x12;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_2) {
+	property {
+		substitute: 0x13;
+		override: 0x13;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_3) {
+	property {
+		substitute: 0x14;
+		override: 0x14;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_4) {
+	property {
+		substitute: 0x15;
+		override: 0x15;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_5) {
+	property {
+		substitute: 0x16;
+		override: 0x16;
+		accepted_cargos: [];
+	}
+}
+item (FEAT_INDUSTRYTILES, item_industry_cola_wells_building_tile_6) {
+	property {
+		substitute: 0x17;
+		override: 0x17;
+		accepted_cargos: [];
+	}
+}
+
+
+// #########################
+// # -- COMPACT LAYOUTS -- #
+// #########################
+//
+// Several hosts are much bigger than the toyland industries they stand in for
+// (a 4x4 Gold Mine for a 3x1 Toffee Quarry, for example). At map generation an
+// industry needs its footprint plus a border flattened, so big footprints
+// rarely fit on hilly ground. With the compact_layouts setting on, these four
+// use the pieces below instead, each cut from one of the host's own layouts.
+// Tile numbers are the host's original tiles; where this set overrides those
+// tiles OpenTTD builds the override in their place.
+
+// Plastic Fountain Power Station pieces (original: 1x3 / 3x1)
+tilelayout tilelayout_plastic_fountain_square {
+	0, 0: 7;
+	0, 1: 9;
+	1, 0: 8;
+	1, 1: 10;
+}
+tilelayout tilelayout_plastic_fountain_strip {
+	0, 0: 7;
+	1, 0: 9;
+	2, 0: 10;
+}
+
+// Toffee Quarry Gold Mine pieces (original: 3x1)
+tilelayout tilelayout_toffee_quarry_square {
+	0, 0: 72;
+	0, 1: 73;
+	1, 0: 76;
+	1, 1: 77;
+}
+tilelayout tilelayout_toffee_quarry_wide {
+	0, 0: 72;
+	0, 1: 73;
+	1, 0: 76;
+	1, 1: 77;
+	2, 0: 80;
+	2, 1: 81;
+}
+
+// Cola Wells Oil Refinery pieces (original: 3x3 / 3x4)
+tilelayout tilelayout_cola_wells_long {
+	0, 0: 20;
+	0, 1: 21;
+	0, 2: 22;
+	1, 0: 20;
+	1, 1: 19;
+	1, 2: 22;
+}
+tilelayout tilelayout_cola_wells_wide {
+	0, 0: 21;
+	0, 1: 22;
+	1, 0: 19;
+	1, 1: 20;
+	2, 0: 19;
+	2, 1: 22;
+}
+
+// Toy Factory Printing Works pieces (original: 4x2). The Printing Works is
+// built from repeated 2x2 blocks, so these are one or two whole blocks.
+tilelayout tilelayout_toy_factory_block {
+	0, 0: 43;
+	0, 1: 44;
+	1, 0: 45;
+	1, 1: 46;
+}
+tilelayout tilelayout_toy_factory_wide {
+	0, 0: 43;
+	0, 1: 44;
+	1, 0: 45;
+	1, 1: 46;
+	2, 0: 43;
+	2, 1: 44;
+	3, 0: 45;
+	3, 1: 46;
+}
+tilelayout tilelayout_toy_factory_long {
+	0, 0: 43;
+	0, 1: 44;
+	1, 0: 45;
+	1, 1: 46;
+	0, 2: 43;
+	0, 3: 44;
+	1, 2: 45;
+	1, 3: 46;
+}
+
 
 // ####################
 // # -- INDUSTRIES -- #
 // ####################
+//
+// Port of the temperate set to sub-artcic. No changes to prod rates, probabilities, costs
+// Placement rules etc.
+//
+// SUb-atctic has 11 native industries, each is reused or suppressed otherwise it
+// spawns alongside the set.
+// Food chain modifies this tho, as if the food chain is on the native farms
+// and native food processing plants remain so that snowy towns remain satiated.
+//
+// A substituted industry inherits its host's conflicting_ind_types, and on
+// sub-arctic those point at this sets own industries (Forest is now the
+// Battery Farm, Paper Mill the Glitter Factory). Every re-hosted
+// industry therefore sets its list explicitly, to keep the original's
+// placement rules.
 
-item (FEAT_INDUSTRIES, item_industry_power_plant) {
+// -- Suppressed sub-arctic natives --
+
+// The native Farm may only be built two height levels below the snow line, so
+// on a heavily snowed map theres nowhere to put one, thus no croppers.
+// Redefining it keeps everything else about it (name, cargo, probabilities)
+// but drops that placement check, as every defined industry does.
+// OpenTTD still plants no fields above the snow line, so a snowy Farm is just
+// its buildings; its production does not depend on fields (Do I want to change this tho?).
+if (food_required && farms_on_snow) {
+	item (FEAT_INDUSTRIES, item_industry_farm) {
+		property {
+			substitute: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
+			override: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
+		}
+	}
+}
+
+if (food_required == 0) {
+	item (FEAT_INDUSTRIES, item_industry_food_processing_plant) {
+		property {
+			substitute: INDUSTRYTYPE_FOOD_PROCESSING_PLANT;
+			override: INDUSTRYTYPE_FOOD_PROCESSING_PLANT;
+			prob_map_gen: 0;
+			prob_in_game: 0;
+		}
+	}
+}
+
+item (FEAT_INDUSTRIES, item_industry_bank) {
 	property {
-		substitute: INDUSTRYTYPE_POWER_PLANT;
-		override: INDUSTRYTYPE_POWER_PLANT;
+		substitute: INDUSTRYTYPE_TROPICAL_ARCTIC_BANK;
+		override: INDUSTRYTYPE_TROPICAL_ARCTIC_BANK;
 		prob_map_gen: 0;
 		prob_in_game: 0;
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_iron_mine) {
+// -- Coal and oil Bad Presents feeders --
+// Native industries at their default probabilities, as in the original.
+// Redefined to clear the conflicts they inherit with Power Station
+// and Oil Refinery slots now the Plastic Fountain and Cola Wells.
+
+item (FEAT_INDUSTRIES, item_industry_coal_mine) {
 	property {
-		substitute: INDUSTRYTYPE_IRON_ORE_MINE;
-		override: INDUSTRYTYPE_IRON_ORE_MINE;
-		prob_map_gen: 0;
-		prob_in_game: 0;
+		substitute: INDUSTRYTYPE_COAL_MINE;
+		override: INDUSTRYTYPE_COAL_MINE;
+		conflicting_ind_types: [];
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_steel_mill) {
+item (FEAT_INDUSTRIES, item_industry_oil_wells) {
 	property {
-		substitute: INDUSTRYTYPE_STEEL_MILL;
-		override: INDUSTRYTYPE_STEEL_MILL;
-		prob_map_gen: 0;
-		prob_in_game: 0;
+		substitute: INDUSTRYTYPE_OIL_WELLS;
+		override: INDUSTRYTYPE_OIL_WELLS;
+		conflicting_ind_types: [];
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_battery_farm) {
-	property {
-		substitute: INDUSTRYTYPE_BATTERY_FARM;
-		prob_map_gen: 4;
-		prob_in_game: 3;
+// -- Raw and support industries, on sub-arctic natives --
+
+// Keeps the Farm's conflict with the Factory slot, which the Bad Presents
+// Factory occupies, exactly as in the original.
+if (food_required) {
+	// The native Farm stays to supply the Food Processing Plant, so this is a
+	// separate industry that only looks like a Farm. Its own map colour tells
+	// the two apart on the minimap.
+	item (FEAT_INDUSTRIES, item_industry_turd_farm) {
+		property {
+			substitute: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
+			name: string(STR_TURD_FARM_INDUSTRY_NAME);
+			cargo_types:[
+				produce_cargo("TURD", 8)
+			];
+			conflicting_ind_types: [INDUSTRYTYPE_TEMPERATE_FACTORY];
+			map_colour: 32;
+			prob_map_gen: 5;
+			prob_in_game: 2;
+		}
+	}
+} else {
+	item (FEAT_INDUSTRIES, item_industry_turd_farm) {
+		property {
+			substitute: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
+			override: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
+			name: string(STR_TURD_FARM_INDUSTRY_NAME);
+			cargo_types:[
+				produce_cargo("TURD", 8)
+			];
+			conflicting_ind_types: [INDUSTRYTYPE_TEMPERATE_FACTORY];
+			prob_map_gen: 5;
+			prob_in_game: 2;
+		}
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_plastic_fountain) {
+if (toyland_buildings == 0) {
+	// Originally the toyland Battery Farm.
+	item (FEAT_INDUSTRIES, item_industry_battery_farm) {
+		property {
+			substitute: INDUSTRYTYPE_FOREST;
+			override: INDUSTRYTYPE_FOREST;
+			name: string(STR_BATTERY_FARM_INDUSTRY_NAME);
+			cargo_types:[
+				produce_cargo("BATT", 11)
+			];
+			conflicting_ind_types: [];
+			fund_cost_multiplier: 187;
+			prospect_chance: 0.7;
+			map_colour: 39;
+			prob_map_gen: 4;
+			prob_in_game: 3;
+		}
+	}
+
+	// Originally the toyland Plastic Fountains.
+	item (FEAT_INDUSTRIES, item_industry_plastic_fountain) {
+		property {
+			substitute: INDUSTRYTYPE_POWER_PLANT;
+			override: INDUSTRYTYPE_POWER_PLANT;
+			name: string(STR_PLASTIC_FOUNTAIN_INDUSTRY_NAME);
+			life_type: IND_LIFE_TYPE_EXTRACTIVE;
+			cargo_types:[
+				produce_cargo("PLST", 14)
+			];
+			conflicting_ind_types: [INDUSTRYTYPE_SWEETS_FACTORY];
+			fund_cost_multiplier: 192;
+			prospect_chance: 0.65;
+			map_colour: 37;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+
+	// Originally the toyland Cola Wells.
+	item (FEAT_INDUSTRIES, item_industry_cola_wells) {
+		property {
+			substitute: INDUSTRYTYPE_OIL_REFINERY;
+			override: INDUSTRYTYPE_OIL_REFINERY;
+			name: string(STR_COLA_WELLS_INDUSTRY_NAME);
+			life_type: IND_LIFE_TYPE_EXTRACTIVE;
+			cargo_types:[
+				produce_cargo("COLA", 12)
+			];
+			conflicting_ind_types: [];
+			spec_flags: 0;
+			fund_cost_multiplier: 193;
+			prospect_chance: 0.6;
+			map_colour: 55;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+
+	// Originally the toyland Toffee Quarry.
+	item (FEAT_INDUSTRIES, item_industry_toffee_quarry) {
+		property {
+			substitute: INDUSTRYTYPE_GOLD_MINE;
+			override: INDUSTRYTYPE_GOLD_MINE;
+			name: string(STR_TOFFEE_QUARRY_INDUSTRY_NAME);
+			cargo_types:[
+				produce_cargo("TOFF", 10)
+			];
+			conflicting_ind_types: [];
+			fund_cost_multiplier: 213;
+			prospect_chance: 0.8;
+			map_colour: 64;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+
+	// Originally the toyland Toy Factory.
+	item (FEAT_INDUSTRIES, item_industry_toy_factory) {
+		property {
+			substitute: INDUSTRYTYPE_PRINTING_WORKS;
+			override: INDUSTRYTYPE_PRINTING_WORKS;
+			name: string(STR_TOY_FACTORY_INDUSTRY_NAME);
+			cargo_types:[
+				accept_cargo("PLST", produce_cargo("TOYS", 1)),
+				accept_cargo("BATT", produce_cargo("TOYS", 1))
+			];
+			conflicting_ind_types: [];
+			fund_cost_multiplier: 163;
+			map_colour: 10;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+}
+
+// Same host as the original. The override on sub-arctic is the Paper Mill 
+item (FEAT_INDUSTRIES, item_industry_glitter_factory) {
 	property {
-		substitute: INDUSTRYTYPE_PLASTIC_FOUNTAIN;
+		substitute: INDUSTRYTYPE_PAPER_MILL;
+		override: INDUSTRYTYPE_PAPER_MILL;
+		name: string(STR_GLITTER_FACTORY_INDUSTRY_NAME);
+		cargo_types:[
+			accept_cargo("PLST", produce_cargo("GTRD", 1)),
+			accept_cargo("TURD", produce_cargo("GTRD", 1))
+		];
+		conflicting_ind_types: [];
 		prob_map_gen: 5;
-		prob_in_game: 3;
-		conflicting_ind_types: [INDUSTRYTYPE_SWEETS_FACTORY];
+		prob_in_game: 2;
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_cola_wells) {
-	property {
-		substitute: INDUSTRYTYPE_COLA_WELLS;
-		prob_map_gen: 5;
-		prob_in_game: 3;
-	}
-}
+// -- Competition landmarks, toyland buildings so they stand out --
 
-item (FEAT_INDUSTRIES, item_industry_toffee_quarry) {
-	property {
-		substitute: INDUSTRYTYPE_TOFFE_QUARRY;
-		prob_map_gen: 5;
-		prob_in_game: 3;
-		map_colour: 64;
-	}
-}
-
-item (FEAT_INDUSTRIES, item_industry_toy_factory) {
-	property {
-		substitute: INDUSTRYTYPE_TOY_FACTORY;
-		prob_map_gen: 5;
-		prob_in_game: 3;
-	}
-}
-
+// The conflicting_ind_types list is the original's. It names toyland types,
+// which never exist on this map, so it does not constrain placement here,
+// just as it did not on temperate.
 item (FEAT_INDUSTRIES, item_industry_good_factory) {
 	property {
 		substitute: INDUSTRYTYPE_SWEETS_FACTORY;
@@ -506,46 +935,31 @@ item (FEAT_INDUSTRIES, item_industry_good_factory) {
 	}
 }
 
-item (FEAT_INDUSTRIES, item_industry_bad_factory) {
-	property {
-		substitute: INDUSTRYTYPE_TEMPERATE_FACTORY;
-        override: INDUSTRYTYPE_TEMPERATE_FACTORY;
-		name: string(STR_BAD_FACTORY_INDUSTRY_NAME);
-		cargo_types:[
-			accept_cargo("COAL", produce_cargo("BPRE", 1)),
-			accept_cargo("OIL_", produce_cargo("BPRE", 1)),
-			accept_cargo("GTRD", produce_cargo("BPRE", 1))
-		];
-		conflicting_ind_types: [INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM, INDUSTRYTYPE_PAPER_MILL, INDUSTRYTYPE_COAL_MINE];
-		map_colour: 28;
-		prob_map_gen: 4;
-		prob_in_game: 3;
-	}
-}
-
-item (FEAT_INDUSTRIES, item_industry_turd_farm) {
-	property {
-		substitute: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
-		override: INDUSTRYTYPE_TEMPERATE_ARCTIC_FARM;
-		name: string(STR_TURD_FARM_INDUSTRY_NAME);
-		cargo_types:[
-			produce_cargo("TURD", 8)
-		];
-		prob_map_gen: 5;
-		prob_in_game: 2;
-	}
-}
-
-item (FEAT_INDUSTRIES, item_industry_glitter_factory) {
-	property {
-		substitute: INDUSTRYTYPE_PAPER_MILL;
-		name: string(STR_GLITTER_FACTORY_INDUSTRY_NAME);
-		cargo_types:[
-			accept_cargo("PLST", produce_cargo("GTRD", 1)),
-			accept_cargo("TURD", produce_cargo("GTRD", 1))
-		];
-		prob_map_gen: 5;
-		prob_in_game: 2;
+// Drawn as the toyland Toy Factory, but it still takes the Temperate Factory's
+// slot as in the original, so the Turd Farm's inherited conflict with that slot
+// keeps the two apart. Flags and cost are the Temperate Factory's. The
+// original's Paper Mill conflict is dropped
+// on sub-arctic it would match the Glitter Factory. The Turd
+// Farm is named directly rather than by the Farm slot, because with
+// food_required on the Farm slot holds the Farm.
+if (toyland_buildings == 0) {
+	item (FEAT_INDUSTRIES, item_industry_bad_factory) {
+		property {
+			substitute: INDUSTRYTYPE_TOY_FACTORY;
+			override: INDUSTRYTYPE_TEMPERATE_FACTORY;
+			name: string(STR_BAD_FACTORY_INDUSTRY_NAME);
+			cargo_types:[
+				accept_cargo("COAL", produce_cargo("BPRE", 1)),
+				accept_cargo("OIL_", produce_cargo("BPRE", 1)),
+				accept_cargo("GTRD", produce_cargo("BPRE", 1))
+			];
+			conflicting_ind_types: [industry_type(IND_TYPE_NEW, item_industry_turd_farm), INDUSTRYTYPE_COAL_MINE];
+			spec_flags: bitmask(IND_FLAG_MILITARY_HELICOPTER_CAN_EXPLODE);
+			fund_cost_multiplier: 208;
+			map_colour: 28;
+			prob_map_gen: 4;
+			prob_in_game: 3;
+		}
 	}
 }
 
@@ -557,9 +971,142 @@ item (FEAT_INDUSTRIES, item_industry_present_dropoff) {
 			accept_cargo("GPRE"),
 			accept_cargo("BPRE")
 		];
-		prob_map_gen: 1;
-		prob_in_game: 4;
+		prob_map_gen: 2;
+		prob_in_game: 8;
 		spec_flags: bitmask(IND_FLAG_ONLY_IN_LARGE_TOWNS);
 		map_colour: 164;
+	}
+}
+
+// -- Compact layouts (see COMPACT LAYOUTS above) --
+// Not with toyland_buildings: those buildings are already the original sizes.
+
+if (compact_layouts && toyland_buildings == 0) {
+	item (FEAT_INDUSTRIES, item_industry_plastic_fountain) {
+		property {
+			layouts: [tilelayout_plastic_fountain_square, tilelayout_plastic_fountain_strip];
+		}
+	}
+	item (FEAT_INDUSTRIES, item_industry_toffee_quarry) {
+		property {
+			layouts: [tilelayout_toffee_quarry_square, tilelayout_toffee_quarry_wide];
+		}
+	}
+	item (FEAT_INDUSTRIES, item_industry_cola_wells) {
+		property {
+			layouts: [tilelayout_cola_wells_long, tilelayout_cola_wells_wide];
+		}
+	}
+	item (FEAT_INDUSTRIES, item_industry_toy_factory) {
+		property {
+			layouts: [tilelayout_toy_factory_block, tilelayout_toy_factory_wide, tilelayout_toy_factory_long];
+		}
+	}
+}
+
+
+// ###########################
+// # -- TOYLAND BUILDINGS -- #
+// ###########################
+//
+// With the toyland_buildings setting on, every industry uses the building the
+// original mod used. Toyland buildings have NO snow sprites.
+
+if (toyland_buildings) {
+	// Bad Presents Factory temperate Factory tiles (39..42), as in the
+	// original. The Toy Factory keeps its own toyland tiles untouched.
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_temperate_tile_1) {
+		property {
+			substitute: 0x27;
+			override: 0x27;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_temperate_tile_2) {
+		property {
+			substitute: 0x28;
+			override: 0x28;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_temperate_tile_3) {
+		property {
+			substitute: 0x29;
+			override: 0x29;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+	item (FEAT_INDUSTRYTILES, item_industry_bad_factory_temperate_tile_4) {
+		property {
+			substitute: 0x2A;
+			override: 0x2A;
+			accepted_cargos: [[COAL, 8], [GTRD, 8], [OIL_, 8]];
+		}
+	}
+
+	item (FEAT_INDUSTRIES, item_industry_battery_farm) {
+		property {
+			substitute: INDUSTRYTYPE_BATTERY_FARM;
+			override: INDUSTRYTYPE_FOREST;
+			prob_map_gen: 4;
+			prob_in_game: 3;
+		}
+	}
+
+	item (FEAT_INDUSTRIES, item_industry_plastic_fountain) {
+		property {
+			substitute: INDUSTRYTYPE_PLASTIC_FOUNTAIN;
+			override: INDUSTRYTYPE_POWER_PLANT;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+			conflicting_ind_types: [INDUSTRYTYPE_SWEETS_FACTORY];
+		}
+	}
+
+	item (FEAT_INDUSTRIES, item_industry_cola_wells) {
+		property {
+			substitute: INDUSTRYTYPE_COLA_WELLS;
+			override: INDUSTRYTYPE_OIL_REFINERY;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+
+	item (FEAT_INDUSTRIES, item_industry_toffee_quarry) {
+		property {
+			substitute: INDUSTRYTYPE_TOFFE_QUARRY;
+			override: INDUSTRYTYPE_GOLD_MINE;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+			map_colour: 64;
+		}
+	}
+
+	item (FEAT_INDUSTRIES, item_industry_toy_factory) {
+		property {
+			substitute: INDUSTRYTYPE_TOY_FACTORY;
+			override: INDUSTRYTYPE_PRINTING_WORKS;
+			prob_map_gen: 5;
+			prob_in_game: 3;
+		}
+	}
+
+	// The original's own Bad Presents Factory, except that its conflict list is
+	// the ported one (see the snowy version above for why).
+	item (FEAT_INDUSTRIES, item_industry_bad_factory) {
+		property {
+			substitute: INDUSTRYTYPE_TEMPERATE_FACTORY;
+			override: INDUSTRYTYPE_TEMPERATE_FACTORY;
+			name: string(STR_BAD_FACTORY_INDUSTRY_NAME);
+			cargo_types:[
+				accept_cargo("COAL", produce_cargo("BPRE", 1)),
+				accept_cargo("OIL_", produce_cargo("BPRE", 1)),
+				accept_cargo("GTRD", produce_cargo("BPRE", 1))
+			];
+			conflicting_ind_types: [industry_type(IND_TYPE_NEW, item_industry_turd_farm), INDUSTRYTYPE_COAL_MINE];
+			map_colour: 28;
+			prob_map_gen: 4;
+			prob_in_game: 3;
+		}
 	}
 }
